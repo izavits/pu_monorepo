@@ -4,7 +4,7 @@ Positive-Unlabeled (PU) learning prototype monorepo, in three projects:
 
 | Folder | Contents |
 | --- | --- |
-| `iFPNU/` | PU risk estimators, PNU risk estimators, one-step and two-step methods |
+| `iFPNU/` | PU risk estimators, PNU risk estimators, one-step and two-step methods, representation learning models |
 | `PU_Hellinger_Trees/` | PU learning with tree-based classifiers (Hellinger trees, Cython) and different losses. |
 | `ALM-PU/` | ALM-PU on the same tabular benchmarks. |
 | `data/` | The 14 tabular benchmark datasets (`scaled_*.csv`) used by all three projects. |
@@ -35,6 +35,7 @@ python3.14 -m venv .venv
 
 ```bash
 cd iFPNU && venv/bin/python main_LBE.py         # settings in config.ini
+cd iFPNU && venv/bin/python main_PSPU.py        # also main_WConPU.py, main_ImPULSeS.py (via baseline_runner.py)
 cd ALM-PU && .venv/bin/python pu_benchmark.py
 cd PU_Hellinger_Trees && venv/bin/python uPU_clean.py
 ```
