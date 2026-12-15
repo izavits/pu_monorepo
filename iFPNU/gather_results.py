@@ -33,7 +33,10 @@ DT_F1_05_COLS = ('f1_pos_dt_puhd', 'f1_neg_dt_puhd', 'f1_macro_dt_puhd')  # PU t
 SRF_F1_05_COLS = ('f1_pos_srf_puhd', 'f1_neg_srf_puhd', 'f1_macro_srf_puhd')  # PU trees: random forest
 PU_RATIOS = [0.25, 0.5, 0.75]
 METHODS = ['iFPU', 'dif_iFPNU', 'eif_iFPNU', 'optiforest_iFPNU',
-           'LBE', 'FL_lgb', 'SAREM', 'PUe', 'uPU', 'nnPU', 'imbNNPU', 'PUHDT', 'PUHRF', 'DIF', 'ALMPU']
+           'LBE', 'FL_lgb', 'SAREM', 'PUe', 'uPU', 'nnPU', 'imbNNPU', 'PUHDT', 'PUHRF', 'DIF', 'ALMPU',
+           'PSPU', 'WConPU', 'ImPULSeS']
+# Baselines added in the revision, run with baseline_runner.py (same splits and outputs as main_LBE.py)
+REVISION_METHODS = ['PSPU', 'WConPU', 'ImPULSeS']
 
 
 def empty_results():
@@ -191,6 +194,14 @@ def gather_results():
                 results['ALMPU'][label][ratio]['std_f1'].append(std_f1)
                 add_f1_prior('ALMPU', label, ratio, pd.read_csv(path))
                 add_f1_05('ALMPU', label, ratio, pd.read_csv(path), ALMPU_F1_05_COLS)
+                # Revision baselines: PSPU, WConPU, ImPULSeS
+                for method in REVISION_METHODS:
+                    path = f'./output_{method}/{data}_{label}_{ratio}_default_{method}/results.csv'
+                    values = parse_result_csv(path)
+                    for metric, value in zip(['roc_auc', 'ap', 'f1', 'std_roc', 'std_ap', 'std_f1'], values):
+                        results[method][label][ratio][metric].append(value)
+                    add_f1_prior(method, label, ratio, pd.read_csv(path))
+                    add_f1_05(method, label, ratio, pd.read_csv(path), F1_05_COLS)
 
 
 def gather_hellinger_trees_results():
@@ -444,7 +455,7 @@ def produce_tables():
     METRICS.update({m: f'std_{m}' for m in F1_05_METRICS})
     METRICS.update({m: f'std_{m}' for m in F1_PRIOR_METRICS})
     METHOD_ORDER =["dif_iFPNU", "eif_iFPNU", "optiforest_iFPNU", "iFPU", "FL_lgb", "LBE", "SAREM", "PUe",
-                    "uPU", "nnPU", "imbNNPU", "PUHDT", "PUHRF", "DIF", "ALMPU"]
+                    "uPU", "nnPU", "imbNNPU", "PUHDT", "PUHRF", "DIF", "ALMPU", "PSPU", "WConPU", "ImPULSeS"]
     MECH_LABEL = {"SAR": "knn (SAR)", "SCAR": "uniform (SCAR)"}
 
     def pooled_std(s):
